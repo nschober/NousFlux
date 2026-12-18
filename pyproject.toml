@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "nousflux"
+version = "0.1.0"
+description = "Experimental cross-platform adaptive RF movement analysis"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+authors = [{name = "NousFlux contributors"}]
+dependencies = ["pyserial>=3.5", "pywebview>=5.3"]
+
+[project.optional-dependencies]
+analysis = ["numpy>=1.24"]
+build = ["pyinstaller>=6.10"]
+
+[project.scripts]
+nousflux = "nousflux.app:main"
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]

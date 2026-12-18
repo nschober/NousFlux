@@ -1,12 +1,20 @@
 import json
 import threading
 import unittest
+from unittest.mock import patch
 from urllib.request import urlopen
 
 from nousflux.app import start_local_service
+from nousflux import setup
 
 
 class AppStartupTests(unittest.TestCase):
+    def test_firmware_flash_refuses_unknown_board(self):
+        with patch.object(setup, 'probe_esp32', return_value={'ok': True, 'mac': '00:00:00:00:00:00'}):
+            result = setup.flash_matching_firmware('/dev/fake')
+        self.assertFalse(result['ok'])
+        self.assertIn('No bundled', result['message'])
+
     def test_local_service_serves_state(self):
         url, stop = start_local_service()
         try:

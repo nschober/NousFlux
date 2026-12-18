@@ -2,10 +2,39 @@
 from __future__ import annotations
 
 import re
-import subprocess
-import sys
+import contextlib
+import io
+import json
+from pathlib import Path
 
 from .recon_csi import USB_BRIDGES
+
+
+FIRMWARE_ROOT = Path(__file__).with_name('firmware')
+
+
+def firmware_manifest():
+    try:
+        return json.loads((FIRMWARE_ROOT / 'manifest.json').read_text())
+    except (OSError, ValueError):
+        return {'roles': {}}
+
+
+def _esptool(arguments):
+    """Run the bundled esptool API and return its exit status and concise output."""
+    try:
+        import esptool
+    except ImportError:
+        return 127, 'Firmware tools are unavailable in this installation.'
+    output = io.StringIO()
+    try:
+        with contextlib.redirect_stdout(output), contextlib.redirect_stderr(output):
+            esptool.main(arguments)
+    except SystemExit as error:
+        return int(error.code or 0), output.getvalue()
+    except Exception as error:  # esptool exposes several transport exceptions
+        return 1, output.getvalue() + f'\n{error}'
+    return 0, output.getvalue()
 
 
 SETUP_PAGE = """<!doctype html><html><head><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'>
@@ -21,6 +50,15 @@ function render(items){latest=items;const candidates=items.filter(x=>x.supported
 async function scan(){const r=await fetch('/api/setup/devices');render((await r.json()).devices)}
 $('#scan').onclick=scan;$('#verify').onclick=async()=>{const b=$('#verify');b.disabled=true;for(const d of latest.filter(x=>x.supported_bridge)){const r=await fetch('/api/setup/verify?port='+encodeURIComponent(d.port));const data=await r.json();d.probe=data}render(latest);b.disabled=false};scan();
 </script></body></html>"""
+SETUP_PAGE = SETUP_PAGE.replace(
+    '<button id=verify>Probe ESP32 candidates</button>',
+    '<button id=verify>Probe ESP32 candidates</button><button id=flash disabled>Flash matched firmware</button>')
+SETUP_PAGE = SETUP_PAGE.replace(
+    "function render(items){latest=items;const candidates=items.filter(x=>x.supported_bridge);const good=items.filter(x=>x.probe&&x.probe.ok);",
+    "function render(items){latest=items;const candidates=items.filter(x=>x.supported_bridge);const good=items.filter(x=>x.probe&&x.probe.ok);$('#flash').disabled=good.length<2;")
+SETUP_PAGE = SETUP_PAGE.replace(
+    "$('#scan').onclick=scan;$('#verify').onclick=async()=>{const b=$('#verify');b.disabled=true;for(const d of latest.filter(x=>x.supported_bridge)){const r=await fetch('/api/setup/verify?port='+encodeURIComponent(d.port));const data=await r.json();d.probe=data}render(latest);b.disabled=false};scan();",
+    "$('#scan').onclick=scan;$('#verify').onclick=async()=>{const b=$('#verify');b.disabled=true;for(const d of latest.filter(x=>x.supported_bridge)){const r=await fetch('/api/setup/verify?port='+encodeURIComponent(d.port));const data=await r.json();d.probe=data}render(latest);b.disabled=false};$('#flash').onclick=async()=>{if(!confirm('Flash matched NousFlux firmware to the verified boards? This replaces their current firmware.'))return;const b=$('#flash');b.disabled=true;for(const d of latest.filter(x=>x.probe&&x.probe.ok)){const r=await fetch('/api/setup/flash?port='+encodeURIComponent(d.port),{method:'POST'});const data=await r.json();d.probe=data}render(latest);b.disabled=false};scan();")
 
 
 def device_inventory():
@@ -46,20 +84,42 @@ def probe_esp32(port: str):
     known = {item['port'] for item in device_inventory()}
     if port not in known:
         return {'ok': False, 'message': 'Selected serial device is no longer present.'}
-    try:
-        process = subprocess.run(
-            [sys.executable, '-m', 'esptool', '--port', port, 'chip_id'],
-            capture_output=True, text=True, timeout=15, check=False,
-        )
-    except subprocess.TimeoutExpired:
-        return {'ok': False, 'message': 'Probe timed out. Check cable, boot state, or port ownership.'}
-    output = f'{process.stdout}\n{process.stderr}'
+    code, output = _esptool(['--port', port, 'chip_id'])
     chip = re.search(r'Chip is ([^\n]+)', output)
     mac = re.search(r'MAC:\s*([0-9a-f:]{17})', output, re.I)
-    if process.returncode == 0 and chip:
+    if code == 0 and chip:
         return {'ok': True, 'chip': chip.group(1).strip(), 'mac': mac.group(1) if mac else '',
                 'message': f'Verified {chip.group(1).strip()} {mac.group(1) if mac else ""}'.strip()}
     if 'Resource temporarily unavailable' in output or 'exclusively lock' in output:
         return {'ok': False, 'message': 'Port is busy. Stop the program currently using it, then retry.'}
     message = next((line.strip() for line in output.splitlines() if 'error' in line.lower()), 'ESP32 probe failed.')
+    return {'ok': False, 'message': message[:220]}
+
+
+def flash_matching_firmware(port: str):
+    """Flash only the firmware image registered to the probed ESP32 MAC address."""
+    probe = probe_esp32(port)
+    if not probe.get('ok'):
+        return probe
+    mac = probe.get('mac', '').lower()
+    roles = firmware_manifest().get('roles', {})
+    role_name, role = next(((name, item) for name, item in roles.items()
+                            if item.get('mac', '').lower() == mac), (None, None))
+    if role is None:
+        return {'ok': False, 'message': f'No bundled NousFlux firmware matches ESP32 MAC {mac or "unknown"}.'}
+    files = role.get('files', [])
+    if not files or any(not (FIRMWARE_ROOT / item['file']).is_file() for item in files):
+        return {'ok': False, 'message': 'Bundled firmware files are incomplete.'}
+    command = ['--chip', 'esp32', '--port', port, '--baud', '460800',
+               '--before', 'default_reset', '--after', 'hard_reset', 'write_flash',
+               '--flash_mode', role.get('flash_mode', 'dio'),
+               '--flash_freq', role.get('flash_freq', '40m'),
+               '--flash_size', role.get('flash_size', '2MB')]
+    for item in files:
+        command.extend([item['offset'], str(FIRMWARE_ROOT / item['file'])])
+    code, output = _esptool(command)
+    if code == 0:
+        return {'ok': True, 'role': role_name, 'mac': mac,
+                'message': f'Flashed {role_name} firmware to {mac}.'}
+    message = next((line.strip() for line in output.splitlines() if line.strip()), 'Firmware flash failed.')
     return {'ok': False, 'message': message[:220]}

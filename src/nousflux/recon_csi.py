@@ -181,6 +181,7 @@ class CSI:
         # currently flashed to the two ESP32s; it does not locate a person.
         self.radio_calibration = {'state': 'not_calibrated', 'started_at': None,
                                   'samples': {}, 'baselines': {}}
+        self.serial_suspended = False
         self.demo = demo
         if demo:
             self.status = 'Simulated CSI feed'
@@ -209,6 +210,21 @@ class CSI:
                 self.discard_after_close(future)
         self.opening.clear()
         self.executor.shutdown(wait=False, cancel_futures=True)
+
+    def suspend_serial(self, suspended=True):
+        """Release USB UARTs while setup probes or flashes a selected node."""
+        self.serial_suspended = bool(suspended)
+        if not suspended:
+            self.discover_at = 0
+            return
+        for stream in self.streams.values():
+            stream.close()
+        self.streams.clear()
+        self.buffers.clear()
+        self.radio_links.clear()
+        for future in self.opening.values():
+            future.cancel()
+        self.opening.clear()
 
     def discard_after_close(self, future):
         if not self.closed or future.cancelled():
@@ -445,6 +461,8 @@ class CSI:
 
     def poll(self):
         if self.demo:
+            return
+        if self.serial_suspended:
             return
         now = time.monotonic()
         if now >= self.discover_at:

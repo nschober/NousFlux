@@ -21,7 +21,7 @@ from .ambient_field import ambient_change_field
 from .pi_wifi_link import PiWifiLink
 from .rf_zone_model import RFZoneModel
 from .rf_direction_model import RFDirectionModel
-from .setup import SETUP_PAGE, device_inventory, probe_esp32
+from .setup import SETUP_PAGE, device_inventory, flash_matching_firmware, probe_esp32
 
 
 def state_directory():
@@ -490,13 +490,31 @@ def serve(host, port, ready=None, stop_event=None):
                 self.send_response(HTTPStatus.OK); self.send_header('Content-Type','application/json'); self.send_header('Cache-Control','no-store'); self.end_headers(); self.wfile.write(payload); return
             if self.path.startswith('/api/setup/verify'):
                 requested = parse_qs(urlparse(self.path).query).get('port', [''])[0]
-                payload = json.dumps(probe_esp32(requested)).encode()
+                with radar.lock:
+                    radar.csi.suspend_serial(True)
+                try:
+                    result = probe_esp32(requested)
+                finally:
+                    with radar.lock:
+                        radar.csi.suspend_serial(False)
+                payload = json.dumps(result).encode()
                 self.send_response(HTTPStatus.OK); self.send_header('Content-Type','application/json'); self.send_header('Cache-Control','no-store'); self.end_headers(); self.wfile.write(payload); return
             if self.path == '/api/state':
                 payload = json.dumps(radar.snapshot()).encode()
                 self.send_response(HTTPStatus.OK); self.send_header('Content-Type','application/json'); self.send_header('Cache-Control','no-store'); self.end_headers(); self.wfile.write(payload); return
             self.send_error(HTTPStatus.NOT_FOUND)
         def do_POST(self):
+            if self.path.startswith('/api/setup/flash'):
+                requested = parse_qs(urlparse(self.path).query).get('port', [''])[0]
+                with radar.lock:
+                    radar.csi.suspend_serial(True)
+                try:
+                    result = flash_matching_firmware(requested)
+                finally:
+                    with radar.lock:
+                        radar.csi.suspend_serial(False)
+                payload = json.dumps(result).encode()
+                self.send_response(HTTPStatus.OK); self.send_header('Content-Type','application/json'); self.send_header('Cache-Control','no-store'); self.end_headers(); self.wfile.write(payload); return
             if self.path not in ('/api/calibration', '/api/training', '/api/annotation'):
                 self.send_error(HTTPStatus.NOT_FOUND); return
             try:

@@ -14,12 +14,14 @@ from pathlib import Path
 import threading
 import time
 import sys
+from urllib.parse import parse_qs, urlparse
 
 from .recon_csi import CSI
 from .ambient_field import ambient_change_field
 from .pi_wifi_link import PiWifiLink
 from .rf_zone_model import RFZoneModel
 from .rf_direction_model import RFDirectionModel
+from .setup import SETUP_PAGE, device_inventory, probe_esp32
 
 
 def state_directory():
@@ -481,6 +483,15 @@ def serve(host, port, ready=None, stop_event=None):
         def do_GET(self):
             if self.path == '/':
                 self.send_response(HTTPStatus.OK); self.send_header('Content-Type','text/html; charset=utf-8'); self.send_header('Cache-Control','no-store'); self.end_headers(); self.wfile.write(PAGE.encode()); return
+            if self.path == '/setup':
+                self.send_response(HTTPStatus.OK); self.send_header('Content-Type','text/html; charset=utf-8'); self.send_header('Cache-Control','no-store'); self.end_headers(); self.wfile.write(SETUP_PAGE.encode()); return
+            if self.path == '/api/setup/devices':
+                payload = json.dumps({'devices': device_inventory()}).encode()
+                self.send_response(HTTPStatus.OK); self.send_header('Content-Type','application/json'); self.send_header('Cache-Control','no-store'); self.end_headers(); self.wfile.write(payload); return
+            if self.path.startswith('/api/setup/verify'):
+                requested = parse_qs(urlparse(self.path).query).get('port', [''])[0]
+                payload = json.dumps(probe_esp32(requested)).encode()
+                self.send_response(HTTPStatus.OK); self.send_header('Content-Type','application/json'); self.send_header('Cache-Control','no-store'); self.end_headers(); self.wfile.write(payload); return
             if self.path == '/api/state':
                 payload = json.dumps(radar.snapshot()).encode()
                 self.send_response(HTTPStatus.OK); self.send_header('Content-Type','application/json'); self.send_header('Cache-Control','no-store'); self.end_headers(); self.wfile.write(payload); return

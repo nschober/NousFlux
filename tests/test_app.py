@@ -13,6 +13,10 @@ class AppStartupTests(unittest.TestCase):
             with urlopen(url + "api/state", timeout=3) as response:
                 self.assertEqual(response.status, 200)
                 self.assertIsInstance(json.load(response), dict)
+            with urlopen(url + "setup", timeout=3) as response:
+                self.assertIn(b"FIRST-RUN WIZARD", response.read())
+            with urlopen(url + "api/setup/devices", timeout=3) as response:
+                self.assertIn("devices", json.load(response))
         finally:
             stop.set()
 

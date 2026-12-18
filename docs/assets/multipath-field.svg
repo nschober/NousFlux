@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="470" viewBox="0 0 1200 470" role="img" aria-labelledby="title desc">
+  <title id="title">Indoor multipath sensing concept</title><desc id="desc">A moving person modifies reflected paths between two fixed radio nodes. The receiver measures the combined field, not individual paths.</desc>
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#74e68b"/></marker><style>text{font-family:Arial,sans-serif;fill:#eff6e8}.h{font-size:27px;font-weight:700}.p{font-size:18px}.q{font-size:15px;fill:#c3d4b7}.wall{stroke:#768a66;stroke-width:10}.path{fill:none;stroke:#74e68b;stroke-width:3;marker-end:url(#arrow)}.reflect{fill:none;stroke:#e0bd65;stroke-width:3;stroke-dasharray:9 8;marker-end:url(#arrow)}.node{fill:#1c371a;stroke:#9bea8b;stroke-width:3}.person{fill:#dca55d}</style></defs>
+  <rect width="1200" height="470" fill="#071106"/><text x="45" y="49" class="h">THE ROOM IS PART OF THE SENSOR</text>
+  <path d="M95 110 V390 H1105 V110" class="wall"/><rect x="126" y="286" width="155" height="70" fill="#283c22" stroke="#91a87c" stroke-width="2"/><text x="145" y="327" class="q">FURNITURE</text>
+  <circle cx="165" cy="198" r="39" class="node"/><text x="127" y="205" class="p">NODE A</text><circle cx="1032" cy="198" r="39" class="node"/><text x="994" y="205" class="p">NODE B</text>
+  <path d="M205 198 H990" class="path"/><text x="534" y="184" class="q">direct path</text>
+  <path d="M201 183 Q445 66 642 112 Q808 132 995 183" class="reflect"/><text x="515" y="95" class="q">ceiling / wall reflection</text>
+  <path d="M203 214 Q410 390 650 350 Q815 325 993 214" class="reflect"/><text x="522" y="389" class="q">floor / furniture reflection</text>
+  <circle cx="631" cy="235" r="27" class="person"/><path d="M631 262 v66 m0 -42 l-33 31 m33 -31 l33 31" stroke="#dca55d" stroke-width="13" stroke-linecap="round"/><text x="572" y="356" class="p">movement perturbs paths</text>
+  <text x="370" y="439" class="q">Receiver sees the combined radio field. NousFlux detects abnormal change; it does not separate every path or infer a guaranteed position.</text>
+</svg>

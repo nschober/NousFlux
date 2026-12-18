@@ -54,7 +54,7 @@ Build on the operating system you intend to distribute for. Cross-compiling is n
 ```sh
 python -m pip install '.[build]'
 python -m PyInstaller --noconfirm --clean --windowed --name NousFlux \
-  --collect-all webview --collect-submodules nousflux src/nousflux/app.py
+  --collect-all webview --collect-submodules nousflux launcher.py
 ```
 
 The result is written to `dist/`. Code signing and notarization are separate release steps:

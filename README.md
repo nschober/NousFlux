@@ -10,6 +10,12 @@ NousFlux is an experimental, local-first desktop application for observing movem
 
 It is deliberately conservative: a changed RF field is not automatically a person, a location, a count, an identity, or a direction. NousFlux displays evidence and decision confidence separately from sensing quality.
 
+## Operator setup wizard
+
+The application opens to its setup wizard by default. It scans attached serial devices, identifies supported USB bridges, and runs a non-destructive ESP32 chip/MAC check. For the registered pair of ESP32-D0WD-V3 boards, it also includes the matched coordinator/responder firmware images. The wizard only enables flashing after both boards have been verified; it matches the board MAC before flashing and requires an explicit confirmation because flashing replaces existing firmware.
+
+After flash/reset, the dashboard automatically reopens the serial links and checks for fresh reciprocal telemetry. It reports missing, stale, or busy inputs as unavailable sensing rather than a no-motion result.
+
 ## Documentation
 
 - [Theory and measurement limits](docs/THEORY.md)

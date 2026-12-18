@@ -3,6 +3,7 @@ name: Build desktop packages
 on:
   workflow_dispatch:
   push:
+    branches: ["main"]
     tags: ["v*"]
 
 permissions:
@@ -35,9 +36,18 @@ jobs:
         run: >-
           python -m PyInstaller --noconfirm --clean --windowed --name NousFlux
           --collect-all webview --collect-all esptool --collect-submodules nousflux launcher.py
+      - name: Archive Unix application
+        if: runner.os != 'Windows'
+        run: tar -C dist -czf NousFlux-${{ matrix.name }}.tar.gz NousFlux
+      - name: Archive Windows application
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: Compress-Archive -Path dist/NousFlux/* -DestinationPath NousFlux-windows.zip
       - name: Upload unsigned package
         uses: actions/upload-artifact@v4
         with:
           name: NousFlux-${{ matrix.name }}
-          path: dist/
+          path: |
+            NousFlux-${{ matrix.name }}.tar.gz
+            NousFlux-windows.zip
           retention-days: 14

@@ -1,4 +1,4 @@
-"""LAN-only browser dashboard for the Verdant CSI radar.
+"""LAN-only browser dashboard for NousFlux adaptive RF measurement.
 
 The service owns the serial receivers while the Pi is headless.  It deliberately
 reports only measured/calibrated positions; raw CSI changes remain motion scores.
@@ -9,15 +9,32 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import argparse
 import json
 import math
+import os
 from pathlib import Path
 import threading
 import time
+import sys
 
 from .recon_csi import CSI
 from .ambient_field import ambient_change_field
 from .pi_wifi_link import PiWifiLink
 from .rf_zone_model import RFZoneModel
 from .rf_direction_model import RFDirectionModel
+
+
+def state_directory():
+    """Return an operating-system-appropriate private directory for local data."""
+    configured = os.environ.get('NOUSFLUX_STATE_DIR')
+    if configured:
+        root = Path(configured)
+    elif os.name == 'nt':
+        root = Path(os.environ.get('LOCALAPPDATA', Path.home())) / 'NousFlux'
+    elif sys.platform == 'darwin':
+        root = Path.home() / 'Library' / 'Application Support' / 'NousFlux'
+    else:
+        root = Path.home() / '.local' / 'state' / 'nousflux'
+    root.mkdir(parents=True, exist_ok=True)
+    return root
 
 
 PAGE = """<!doctype html><html><head><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'>
@@ -246,21 +263,22 @@ class RadarService:
         self.csi = CSI()
         self.started_at = time.monotonic()
         self.pi_wifi = PiWifiLink()
-        self.zone_model = RFZoneModel(Path('/home/kali/.local/state/verdant-radar/rf-zone-model.json'))
+        self.state_dir = state_directory()
+        self.zone_model = RFZoneModel(self.state_dir / 'rf-zone-model.json')
         self.training_label = None
         self.training_last_at = 0.0
-        self.annotation_path = Path('/home/kali/.local/state/verdant-radar/movement-notes.jsonl')
+        self.annotation_path = self.state_dir / 'movement-notes.jsonl'
         self.direction_model = RFDirectionModel(self.annotation_path)
         self.ai_history = deque(maxlen=60)
         self.last_ai_signature = None
-        self.control_log_path = Path('/home/kali/.local/state/verdant-radar/web-controls.jsonl')
+        self.control_log_path = self.state_dir / 'web-controls.jsonl'
         self.last_control = None
         self.control_history = deque(maxlen=60)
         self.load_control_history()
         self.lock = threading.Lock()
         self.stop = threading.Event()
         self.positions = deque(maxlen=8)
-        self.thread = threading.Thread(target=self._run, name='verdant-radar', daemon=True)
+        self.thread = threading.Thread(target=self._run, name='nousflux-radar', daemon=True)
 
     def start(self):
         self.thread.start()
@@ -512,6 +530,6 @@ def serve(host, port, ready=None, stop_event=None):
 
 
 if __name__ == '__main__':
-    parser = argparse.ArgumentParser(description='Serve the local Verdant radar dashboard')
+    parser = argparse.ArgumentParser(description='Serve the local NousFlux dashboard')
     parser.add_argument('--host', default='0.0.0.0'); parser.add_argument('--port', type=int, default=8765)
     args = parser.parse_args(); serve(args.host, args.port)

@@ -11,6 +11,12 @@
 
 The first validated target is the classic ESP32-D0WD-V3 family. Do not assume that CSI layout, antenna routing, or firmware behavior transfers unchanged to ESP32-S2, C3, C6, or other variants. Identify the chip and firmware configuration before collecting comparison data.
 
+## Bundled firmware pair
+
+The current NousFlux package includes the tested reciprocal packet firmware for the registered two-board pair. The wizard reads each board MAC before enabling the flash action and assigns the coordinator/responder image only to its matching board. It never attempts to assign a role to an unregistered MAC.
+
+Flashing is an explicit operator action because it replaces the current firmware. After flash/reset, NousFlux releases the flashing port, reconnects its serial input, and waits for live reciprocal telemetry before it reports a usable sensing chain.
+
 ## Antennas and placement
 
 The minimum setup works with the boards’ existing antennas. Keep the two nodes fixed during each recording. Antenna changes, orientation changes, cable movement, and moving metal objects are environmental changes and require a new baseline.

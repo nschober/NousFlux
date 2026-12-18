@@ -1,12 +1,36 @@
 # NOUSFLUX
 
-**Adaptive RF Movement Analysis**
+**Adaptive RF Movement Analysis** · *Understanding through change.*
 
-Understanding through change.
+NousFlux is an experimental, local-first desktop application for observing movement-related change in an indoor radio field. Two compatible ESP32 nodes exchange controlled Wi-Fi packets; the application records accessible link and CSI telemetry, estimates local background variability, and presents the resulting evidence for calibration and review.
 
-NousFlux is an experimental local desktop application that displays measured changes in RF propagation from compatible serial-connected devices. It runs its service only on `127.0.0.1`; it does not require a cloud account or expose a public web service.
+![NousFlux measurement architecture](docs/assets/architecture.svg)
 
-It reports evidence from the attached devices. It does not claim precise location, identity, person count, or movement direction unless those capabilities have been independently validated for the installed hardware and environment.
+![NousFlux first-run wizard detecting the connected serial bridges](docs/assets/setup-wizard.png)
+
+It is deliberately conservative: a changed RF field is not automatically a person, a location, a count, an identity, or a direction. NousFlux displays evidence and decision confidence separately from sensing quality.
+
+## Documentation
+
+- [Theory and measurement limits](docs/THEORY.md)
+- [Supported devices and bill of materials](docs/HARDWARE.md)
+- [Operating process and calibration](docs/PROCESS.md)
+- [Desktop installation and native packaging](#install)
+
+## What it does
+
+- Runs a local dashboard in a native desktop window on Linux, Windows, and macOS.
+- Receives serial telemetry from compatible ESP32 nodes.
+- Stores calibration, labels, controls, and local model state per operating-system user.
+- Separates packet/link health from a motion-evidence score.
+- Supports manual direction/level labels as ground truth for later offline comparison.
+
+## What it does not yet prove
+
+- Whole-building coverage from two nodes.
+- Reliable coordinates, range, trajectory, person count, identity, or intent.
+- Direction labels without training and held-out physical validation.
+- Immunity to people outside the target area, fans, doors, HVAC, other Wi-Fi traffic, or changed antenna placement.
 
 ## Install
 

@@ -1,0 +1,28 @@
+{
+  "protocol": "reciprocal-v2",
+  "channel": 6,
+  "roles": {
+    "node-a coordinator": {
+      "mac": "4c:c3:82:28:3a:40",
+      "flash_mode": "dio",
+      "flash_freq": "40m",
+      "flash_size": "2MB",
+      "files": [
+        {"offset": "0x1000", "file": "node-a/bootloader/bootloader.bin"},
+        {"offset": "0x8000", "file": "node-a/partition_table/partition-table.bin"},
+        {"offset": "0x10000", "file": "node-a/link_margin_motion.bin"}
+      ]
+    },
+    "node-b responder": {
+      "mac": "4c:c3:82:15:79:5c",
+      "flash_mode": "dio",
+      "flash_freq": "40m",
+      "flash_size": "2MB",
+      "files": [
+        {"offset": "0x1000", "file": "node-b/bootloader/bootloader.bin"},
+        {"offset": "0x8000", "file": "node-b/partition_table/partition-table.bin"},
+        {"offset": "0x10000", "file": "node-b/link_margin_motion.bin"}
+      ]
+    }
+  }
+}

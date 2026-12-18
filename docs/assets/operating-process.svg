@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="290" viewBox="0 0 1200 290" role="img" aria-labelledby="title desc">
+  <title id="title">NousFlux operating process</title><desc id="desc">Discover devices, verify telemetry, calibrate an empty area, collect labeled trials, then evaluate held-out recordings.</desc>
+  <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#8ce99a"/></marker><style>text{font-family:Arial,sans-serif;fill:#edf7de}.h{font-size:24px;font-weight:700}.n{font-size:22px;font-weight:700;fill:#0b1408}.p{font-size:16px;fill:#182810}.b{fill:#9bea8b;stroke:#d8f5bd;stroke-width:2}.l{stroke:#8ce99a;stroke-width:4;marker-end:url(#a)}</style></defs>
+  <rect width="1200" height="290" fill="#071106"/><text x="45" y="48" class="h">OPERATING PROCESS</text>
+  <path d="M219 151 H314 M452 151 H547 M685 151 H780 M918 151 H1013" class="l"/>
+  <g><rect x="55" y="95" width="165" height="115" rx="12" class="b"/><text x="79" y="132" class="n">1 · DISCOVER</text><text x="74" y="163" class="p">Detect two serial</text><text x="74" y="184" class="p">nodes and firmware</text></g>
+  <g><rect x="315" y="95" width="165" height="115" rx="12" class="b"/><text x="340" y="132" class="n">2 · VERIFY</text><text x="334" y="163" class="p">Packets advance;</text><text x="334" y="184" class="p">quality is usable</text></g>
+  <g><rect x="575" y="95" width="165" height="115" rx="12" class="b"/><text x="596" y="132" class="n">3 · CALIBRATE</text><text x="594" y="163" class="p">Learn quiet-room</text><text x="594" y="184" class="p">background variation</text></g>
+  <g><rect x="835" y="95" width="165" height="115" rx="12" class="b"/><text x="858" y="132" class="n">4 · LABEL</text><text x="852" y="163" class="p">Record controlled</text><text x="852" y="184" class="p">movement trials</text></g>
+  <g><rect x="1015" y="95" width="145" height="115" rx="12" class="b"/><text x="1035" y="132" class="n">5 · TEST</text><text x="1031" y="163" class="p">Use held-out</text><text x="1031" y="184" class="p">recordings</text></g>
+  <text x="55" y="258" class="p">If device health is poor at any stage, stop and report unavailable sensing rather than claiming no movement.</text>
+</svg>

@@ -34,7 +34,7 @@ jobs:
       - name: Build native application
         run: >-
           python -m PyInstaller --noconfirm --clean --windowed --name NousFlux
-          --collect-all webview --collect-submodules nousflux launcher.py
+          --collect-all webview --collect-all esptool --collect-submodules nousflux launcher.py
       - name: Upload unsigned package
         uses: actions/upload-artifact@v4
         with:

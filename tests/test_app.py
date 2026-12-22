@@ -18,7 +18,7 @@ class AppStartupTests(unittest.TestCase):
 
     def test_model_path_uses_nousflux_state_override(self):
         with patch.dict('os.environ', {'NOUSFLUX_STATE_DIR': '/tmp/nousflux-test-state'}, clear=False):
-            self.assertEqual(str(model_path()), '/tmp/nousflux-test-state/zone-model.json')
+            self.assertEqual(model_path().as_posix(), '/tmp/nousflux-test-state/zone-model.json')
 
     def test_local_service_serves_state(self):
         url, stop = start_local_service()

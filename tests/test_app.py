@@ -6,6 +6,7 @@ from urllib.request import urlopen
 
 from nousflux.app import start_local_service
 from nousflux import setup
+from nousflux.recon_location import model_path
 
 
 class AppStartupTests(unittest.TestCase):
@@ -14,6 +15,10 @@ class AppStartupTests(unittest.TestCase):
             result = setup.flash_matching_firmware('/dev/fake')
         self.assertFalse(result['ok'])
         self.assertIn('No bundled', result['message'])
+
+    def test_model_path_uses_nousflux_state_override(self):
+        with patch.dict('os.environ', {'NOUSFLUX_STATE_DIR': '/tmp/nousflux-test-state'}, clear=False):
+            self.assertEqual(str(model_path()), '/tmp/nousflux-test-state/zone-model.json')
 
     def test_local_service_serves_state(self):
         url, stop = start_local_service()

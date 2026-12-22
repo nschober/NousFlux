@@ -69,6 +69,18 @@ The result is written to `dist/`. Code signing and notarization are separate rel
 - macOS: sign the `.app`, notarize it, and distribute a signed DMG.
 - Linux: package the executable as an AppImage, `.deb`, Flatpak, or distro-native package.
 
+## Packaged builds
+
+Every push to `main` builds native, unsigned archives for Linux x64, Linux ARM64
+(including Raspberry Pi), Windows x64, and macOS ARM64. They are available from
+the repository's **Actions** artifacts for 30 days. Pushing a version tag such
+as `v0.1.0` also creates a GitHub Release with permanent package downloads and
+an accompanying `SHA256SUMS.txt` file.
+
+These archives are not code-signed yet. Verify the published checksum before
+running a downloaded package; Windows and macOS will likely present an
+unsigned-application warning.
+
 ## Development-name status
 
 “NousFlux” is retained for development. Commercial trademark clearance is incomplete; this project does not represent that as completed research.

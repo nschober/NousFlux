@@ -258,3 +258,32 @@ class MovementLocator:
                 continue
             key = f'{rx}/{ap}/{channel}/{LAYOUT}'
             if key in windows:
+                self.result = {'status': 'unknown'}
+                self.position_estimate = {'status': 'unknown'}
+                self.movement_zone = None
+                self.distance_ranges_m = {}
+                return self.result
+            windows[key] = [amp for _, amp in frames]
+            spans.append((frames[0][0], frames[-1][0]))
+        if (not spans or min(end for _, end in spans)-max(start for start, _ in spans) < .25):
+            self.result = {'status': 'unknown'}
+            self.position_estimate = {'status': 'unknown'}
+            self.movement_zone = None
+            self.distance_ranges_m = {}
+            return self.result
+        try:
+            self.result = estimate(self.model, windows)
+            self.position_estimate = estimate_fingerprint_position(self.model, windows)
+        except (ImportError, KeyError, ValueError, TypeError, OverflowError):
+            self.result = {'status': 'unknown'}
+            self.position_estimate = {'status': 'unknown'}
+        if self.result['status'] != 'estimated':
+            self.movement_zone = None
+        elif score >= 28:
+            self.movement_zone = self.result['zone']
+            self.movement_at = now
+        elif self.movement_at is None or now-self.movement_at > 3:
+            self.movement_zone = None
+        self.distance_ranges_m = (measured_ranges(self.model, self.movement_zone)
+                                  if self.movement_zone else {})
+        return self.result
